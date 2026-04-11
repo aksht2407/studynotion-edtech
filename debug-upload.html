@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Upload Test</title>
+</head>
+<body>
+    <h1>Debug Upload Test</h1>
+    
+    <div>
+        <h2>Profile Picture Upload Test</h2>
+        <input type="file" id="profileFile" accept="image/*">
+        <button onclick="testProfileUpload()">Test Profile Upload</button>
+        <div id="profileResult"></div>
+    </div>
+    
+    <div>
+        <h2>Course Thumbnail Upload Test</h2>
+        <input type="file" id="thumbnailFile" accept="image/*">
+        <button onclick="testThumbnailUpload()">Test Thumbnail Upload</button>
+        <div id="thumbnailResult"></div>
+    </div>
+
+    <script>
+        async function testProfileUpload() {
+            const fileInput = document.getElementById('profileFile');
+            const resultDiv = document.getElementById('profileResult');
+            
+            if (!fileInput.files[0]) {
+                resultDiv.innerHTML = 'Please select a file first';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+            
+            console.log('Profile Upload FormData:');
+            for (let [key, value] of formData.entries()) {
+                console.log(`${key}:`, value);
+            }
+            
+            try {
+                const response = await fetch('http://localhost:4000/api/v1/profile/updateDisplayPicture', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': 'Bearer fake-token-for-testing'
+                    },
+                    body: formData
+                });
+                
+                const result = await response.json();
+                console.log('Profile Upload Response:', result);
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+            } catch (error) {
+                console.error('Profile Upload Error:', error);
+                resultDiv.innerHTML = `Error: ${error.message}`;
+            }
+        }
+        
+        async function testThumbnailUpload() {
+            const fileInput = document.getElementById('thumbnailFile');
+            const resultDiv = document.getElementById('thumbnailResult');
+            
+            if (!fileInput.files[0]) {
+                resultDiv.innerHTML = 'Please select a file first';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('courseName', 'Test Course');
+            formData.append('courseDescription', 'Test Description');
+            formData.append('price', '999');
+            formData.append('category', '507f1f77bcf8677');
+            formData.append('whatYouWillLearn', 'Test Learning');
+            formData.append('instructions', JSON.stringify(['Test instruction']));
+            formData.append('thumbnailImage', fileInput.files[0]);
+            
+            console.log('Thumbnail Upload FormData:');
+            for (let [key, value] of formData.entries()) {
+                console.log(`${key}:`, value);
+            }
+            
+            try {
+                const response = await fetch('http://localhost:4000/api/v1/course/createCourse', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer fake-token-for-testing'
+                    },
+                    body: formData
+                });
+                
+                const result = await response.json();
+                console.log('Thumbnail Upload Response:', result);
+                resultDiv.innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+            } catch (error) {
+                console.error('Thumbnail Upload Error:', error);
+                resultDiv.innerHTML = `Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

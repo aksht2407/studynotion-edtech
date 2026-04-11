@@ -1,0 +1,39 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Start Backend",
+            "type": "node",
+            "request": "launch",
+            "program": "${workspaceFolder}/SERVER/index.js",
+            "console": "integratedTerminal",
+            "restart": true,
+            "env": {
+                "NODE_ENV": "development"
+            },
+            "envFile": "${workspaceFolder}/SERVER/.env",
+            "outFiles": [
+                "${workspaceFolder}/SERVER/**/*.js"
+            ]
+        },
+        {
+            "name": "Start Frontend",
+            "type": "node",
+            "request": "launch",
+            "program": "${workspaceFolder}/frontend/node_modules/.bin/react-scripts",
+            "args": ["start"],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/frontend",
+            "restart": true,
+            "env": {
+                "BROWSER": "none"
+            }
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Start Full Stack",
+            "configurations": ["Start Backend", "Start Frontend"]
+        }
+    ]
+}
