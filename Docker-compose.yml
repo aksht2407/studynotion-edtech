@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  # ─── SERVER (Backend) ───────────────────────────────────────
+  server:
+    build:
+      context: ./SERVER # go to SERVER folder
+      dockerfile: Dockerfile.dev # use dev dockerfile
+    ports:
+      - "4000:4000" # laptop:container
+    volumes:
+      - ./SERVER:/app # hot reload - maps your code into container
+      - /app/node_modules # keep container's node_modules intact
+    environment:
+      - PORT=4000
+      - MONGODB_URL=${MONGODB_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - MAIL_HOST=${MAIL_HOST}
+      - MAIL_USER=${MAIL_USER}
+      - MAIL_PASS=${MAIL_PASS}
+      - FOLDER_NAME=${FOLDER_NAME}
+      - RAZORPAY_KEY=${RAZORPAY_KEY}
+      - RAZORPAY_SECRET=${RAZORPAY_SECRET}
+      - CLOUD_NAME=${CLOUD_NAME}
+      - API_KEY=${API_KEY}
+      - API_SECRET=${API_SECRET}
+    restart: always # auto restart if crashes
+
+  # ─── FRONTEND ───────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend # go to frontend folder
+      dockerfile: Dockerfile.dev # use dev dockerfile
+    ports:
+      - "3000:3000" # laptop:container
+    volumes:
+      - ./frontend:/app # hot reload - maps your code into container
+      - /app/node_modules # keep container's node_modules intact
+    environment:
+      - CHOKIDAR_USEPOLLING=true # hot reload fix for Docker
+      - CI=false # stop CRA treating warnings as errors
+    depends_on:
+      - server # start server first, then frontend
+    restart: always
